@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ランダム席替え</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-page: #f3f4f6;
+            --bg-card: #ffffff;
+            --bg-muted: #f8fafc;
+            --border: #cbd5e1;
+            --border-strong: #94a3b8;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --emerald: #047857;
+            --emerald-dark: #065f46;
+            --emerald-soft: #ecfdf5;
+            --amber: #d97706;
+            --pink: #db2777;
+            --blue: #2563eb;
+            --slate-dark: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Zen Maru Gothic', 'Inter', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+            background: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ヘッダー */
+        header {
+            background: var(--emerald);
+            color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: 0.03em;
+        }
+
+        .brand-meta {
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .nav-tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            border: none;
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.9rem;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .tab-btn.active {
+            background: #fff;
+            color: var(--emerald-dark);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        }
+
+        .tab-btn.gear-btn {
+            padding: 8px 10px;
+        }
+
+        /* メインレイアウト */
+        main {
+            flex: 1;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 16px;
+        }
+
+        .student-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .student-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+        }
+
+        .sidebar-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-title {
+            margin: 0 0 12px;
+            font-size: 0.85rem;
+            font-weight: 900;
+            color: var(--text-sub);
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 6px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            color: #fff;
+            padding: 10px;
+            font-size: 0.85rem;
+            flex-direction: column;
+        }
+
+        .btn-amber {
+            background: var(--amber);
+            color: #fff;
+            padding: 10px;
+            font-size: 0.85rem;
+            flex-direction: column;
+        }
+
+        .btn-emerald {
+            background: var(--emerald);
+            color: #fff;
+            padding: 11px 14px;
+            font-size: 0.92rem;
+        }
+
+        .btn-emerald:hover:not(:disabled) {
+            background: var(--emerald-dark);
+        }
+
+        .btn-pink {
+            background: var(--pink);
+            color: #fff;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--text-main);
+            padding: 8px 12px;
+            font-size: 0.82rem;
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 7px 11px;
+            font-size: 0.8rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .stack-sm {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* 抽選画面のメタ表示バー */
+        .meta-banner {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 20px;
+            justify-content: center;
+            background: var(--emerald-soft);
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--emerald-dark);
+            margin-bottom: 12px;
+        }
+
+        /* 黒板 */
+        .blackboard {
+            max-width: 680px;
+            margin: 0 auto;
+            background: var(--slate-dark);
+            color: #fff;
+            border-radius: 12px;
+            padding: 12px 18px;
+            min-height: 74px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+        }
+
+        .side-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-sub);
+            padding: 6px 12px 12px;
+        }
+
+        /* 座席グリッド */
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .seat-grid.with-row-controls {
+            grid-template-columns: 64px repeat(6, minmax(0, 1fr));
+        }
+
+        @media (max-width: 720px) {
+            .seat-grid {
+                gap: 4px;
+            }
+            .seat-grid.with-row-controls {
+                grid-template-columns: 52px repeat(6, minmax(0, 1fr));
+                gap: 4px;
+            }
+        }
+
+        .row-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            justify-content: center;
+        }
+
+        .row-ctrl-btn {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 4px 2px;
+            cursor: pointer;
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .row-ctrl-btn:hover {
+            background: var(--emerald);
+            color: #fff;
+            border-color: var(--emerald);
+        }
+
+        .seat-card {
+            border: 2px solid var(--emerald);
+            background: #fff;
+            border-radius: 10px;
+            padding: 6px;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .seat-card.seat-placeholder {
+            visibility: hidden;
+            pointer-events: none;
+            border-color: transparent;
+            background: transparent;
+        }
+
+        .seat-card.empty-seat {
+            border-style: dashed;
+            border-color: var(--border);
+            background: var(--bg-muted);
+            color: var(--text-sub);
+        }
+
+        .seat-card.excluded {
+            border-style: dashed;
+            border-color: var(--border);
+            background: #f1f5f9;
+            opacity: 0.4;
+        }
+
+        .seat-card.selected-for-trade {
+            box-shadow: 0 0 0 4px var(--pink);
+            animation: trade-bounce 0.45s infinite alternate;
+        }
+
+        .shuffling-card {
+            animation: pulse-shake 0.15s infinite alternate;
+        }
+
+        @keyframes pulse-shake {
+            0% { transform: scale(0.97) rotate(-1deg); }
+            100% { transform: scale(1.03) rotate(1deg); }
+        }
+
+        @keyframes trade-bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-4px); }
+        }
+
+        @keyframes board-pop {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-board-pop {
+            animation: board-pop 0.25s ease-out forwards;
+        }
+
+        .seat-id-badge {
+            font-size: 0.65rem;
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .seat-no {
+            font-size: 0.68rem;
+            color: var(--emerald);
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .seat-name {
+            font-size: 0.85rem;
+            font-weight: 900;
+            text-align: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* 教員設定画面 */
+        .section-box {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            background: var(--bg-muted);
+            margin-bottom: 18px;
+        }
+
+        .section-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 900;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label.field-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: #fff;
+        }
+
+        .roster-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 360px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .roster-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 6px 10px;
+        }
+
+        .roster-no {
+            width: 56px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-sub);
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .table-wrap {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        th, td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        .status-pill {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: var(--text-sub);
+        }
+
+        .status-pill.active-emerald {
+            background: var(--emerald);
+            color: #fff;
+        }
+
+        .status-pill.active-pink {
+            background: var(--pink);
+            color: #fff;
+        }
+
+        /* モーダル */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 22px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--slate-dark);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            z-index: 70;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- 通知モーダル -->
+    <div id="custom-modal" class="modal-backdrop hidden">
+        <div class="modal-card animate-board-pop" style="text-align:center;">
+            <h3 id="modal-title" style="margin:0 0 8px;font-size:1.05rem;">通知</h3>
+            <p id="modal-message" style="margin:0 0 16px;font-size:0.88rem;color:var(--text-sub);white-space:pre-line;"></p>
+            <button class="btn btn-emerald" style="width:100%;" onclick="closeModal()">確認</button>
+        </div>
+    </div>
+
+    <!-- 基本情報編集モーダル -->
+    <div id="meta-modal" class="modal-backdrop hidden">
+        <div class="modal-card animate-board-pop">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="margin:0;font-size:1rem;">座席表情報の変更</h3>
+                <button class="btn btn-outline" onclick="closeMetaModal()">閉じる</button>
+            </div>
+            <div class="stack-sm">
+                <div>
+                    <label class="field-label">座席表の名称（クラス名など）</label>
+                    <input type="text" id="modal-chart-name" placeholder="例: 1年A組 座席表">
+                </div>
+                <div>
+                    <label class="field-label">教室番号</label>
+                    <input type="text" id="modal-room-number" placeholder="例: 302教室">
+                </div>
+                <div>
+                    <label class="field-label">担当者名</label>
+                    <input type="text" id="modal-staff-name" placeholder="例: 山田 太郎">
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+                    <button class="btn btn-secondary" onclick="closeMetaModal()">キャンセル</button>
+                    <button class="btn btn-emerald" onclick="saveMetaModal()">設定を反映</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- ヘッダー -->
+    <header>
+        <div class="header-inner">
+            <div class="brand-area">
+                <h1 id="app-title-display" class="brand-title">1年A組 座席表</h1>
+                <span id="header-meta-display" class="brand-meta">教室: - ／ 担当: -</span>
+                <button class="btn btn-outline" onclick="openMetaModal()">情報編集</button>
+            </div>
+            <nav class="nav-tabs">
+                <button id="tab-student-btn" class="tab-btn active" onclick="switchTab('student')">抽選画面</button>
+                <button id="tab-history-btn" class="tab-btn" onclick="switchTab('history')">履歴・比較</button>
+                <button id="tab-teacher-btn" class="tab-btn gear-btn" title="教員設定" aria-label="教員設定" onclick="switchTab('teacher')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.37 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.57 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/>
+                    </svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- 1. 抽選画面 -->
+        <section id="student-view">
+            <div class="student-layout">
+                <aside class="sidebar-stack">
+                    <div class="panel">
+                        <h2 class="panel-title">座席表 画像保存 (PNG)</h2>
+                        <div class="grid-2">
+                            <button class="btn btn-blue" onclick="exportImage('bulletin')">
+                                <span>掲示用 画像</span>
+                                <small style="font-weight:600;opacity:0.9;">氏名のみ拡大</small>
+                            </button>
+                            <button class="btn btn-amber" onclick="exportImage('teacher')">
+                                <span>教卓用 画像</span>
+                                <small style="font-weight:600;opacity:0.9;">前後左右反転</small>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h2 class="panel-title">抽選コントロール</h2>
+                        <div class="stack-sm">
+                            <button id="btn-start-lottery" class="btn btn-emerald" onclick="toggleLottery()">
+                                <span id="lbl-start-btn">ランダム抽選開始</span>
+                            </button>
+                            <button id="btn-pause-lottery" class="btn btn-secondary" onclick="pauseLottery()" disabled>
+                                抽選中断
+                            </button>
+                            <button id="btn-complete-lottery" class="btn btn-amber" onclick="completeLottery()">
+                                席替え完了 (履歴に保存)
+                            </button>
+                        </div>
+                        <div class="stack-sm" style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;">
+                            <button class="btn btn-outline" onclick="setRosterSeats('right-front')">名簿順 (廊下側から)</button>
+                            <button class="btn btn-outline" onclick="setRosterSeats('left-front')">名簿順 (窓側から)</button>
+                        </div>
+                    </div>
+                </aside>
+
+                <div class="panel">
+                    <div id="student-meta-banner" class="meta-banner">
+                        <span id="banner-chart-name">座席表: 1年A組 座席表</span>
+                        <span id="banner-room-number">教室番号: -</span>
+                        <span id="banner-staff-name">担当者: -</span>
+                    </div>
+
+                    <div class="blackboard" id="blackboard-screen">
+                        <div id="blackboard-default-text">黒 板 / 教 卓 ( 前 )</div>
+                        <div id="blackboard-announcement" class="hidden" style="text-align:center;">
+                            <div id="announcement-sub" style="font-size:0.75rem;color:#fde68a;">席を抽選中...</div>
+                            <div id="announcement-main" style="font-size:1.5rem;color:#fde047;"></div>
+                        </div>
+                    </div>
+
+                    <div class="side-labels">
+                        <span>← 窓側</span>
+                        <span>廊下側 →</span>
+                    </div>
+
+                    <div id="classroom-grid" class="seat-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 教員設定画面 -->
+        <section id="teacher-view" class="hidden">
+            <div class="panel">
+                <h2 style="margin:0 0 6px;font-size:1.15rem;">教員管理・座席詳細設定</h2>
+                <p style="margin:0 0 18px;font-size:0.84rem;color:var(--text-sub);">
+                    変更内容は入力と同時に自動反映されます。各ブロックの「設定を反映」ボタンで保存確認・抽選画面への反映ができます。
+                </p>
+
+                <!-- 座席表の基本情報・クラス人数 -->
+                <div class="section-box">
+                    <div class="section-header">
+                        <h3 class="section-title">座席表情報・クラス人数</h3>
+                        <button class="btn btn-emerald" onclick="applySectionSettings('基本情報・人数')">設定を反映</button>
+                    </div>
+                    <div class="form-grid-3">
+                        <div>
+                            <label class="field-label">座席表の名称（クラス名など）</label>
+                            <input type="text" id="chart-name-input" oninput="updateMetaFromForm()" placeholder="例: 1年A組 座席表">
+                        </div>
+                        <div>
+                            <label class="field-label">教室番号</label>
+                            <input type="text" id="room-number-input" oninput="updateMetaFromForm()" placeholder="例: 302教室">
+                        </div>
+                        <div>
+                            <label class="field-label">担当者名</label>
+                            <input type="text" id="staff-name-input" oninput="updateMetaFromForm()" placeholder="例: 山田 太郎">
+                        </div>
+                    </div>
+                    <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <label class="field-label" style="margin:0;">クラス対象人数 (1〜42人):</label>
+                        <input type="number" id="class-size-input" min="1" max="42" value="42" oninput="updateClassSize()" onchange="updateClassSize()" style="width:90px;text-align:center;">
+                        <span style="font-size:0.78rem;color:var(--text-sub);">※変更すると名簿枠数と使用座席数が自動連動します</span>
+                    </div>
+                </div>
+
+                <!-- 生徒名簿 -->
+                <div class="section-box">
+                    <div class="section-header">
+                        <h3 class="section-title">生徒名簿データ登録・氏名編集 (<span id="roster-count-label">42</span>人分)</h3>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button class="btn btn-outline" onclick="downloadSampleCSV()">サンプルCSV</button>
+                            <label class="btn btn-outline" style="cursor:pointer;">
+                                CSV読込
+                                <input type="file" accept=".csv" class="hidden" onchange="importCSV(event)">
+                            </label>
+                            <button class="btn btn-emerald" onclick="applySectionSettings('生徒名簿')">設定を反映</button>
+                        </div>
+                    </div>
+                    <div id="roster-inputs-grid" class="roster-list"></div>
+                </div>
+
+                <!-- 配慮事項・ペア・NGペア -->
+                <div class="two-col">
+                    <div class="stack-sm">
+                        <div class="section-box" style="margin-bottom:0;">
+                            <div class="section-header">
+                                <h3 class="section-title">配慮を要する生徒 (最大10名)</h3>
+                                <button class="btn btn-emerald" onclick="applySectionSettings('配慮事項')">設定を反映</button>
+                            </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th style="width:46px;">#</th>
+                                            <th>生徒</th>
+                                            <th style="width:120px;">条件</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="special-needs-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="section-box" style="margin-bottom:0;">
+                            <div class="section-header">
+                                <h3 class="section-title">近くにしたいペア (最大10組)</h3>
+                                <button class="btn btn-emerald" onclick="applySectionSettings('近くしたいペア')">設定を反映</button>
+                            </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>生徒 A</th>
+                                            <th style="width:28px;text-align:center;">↔</th>
+                                            <th>生徒 B</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="close-pairs-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-box" style="margin-bottom:0;">
+                        <div class="section-header">
+                            <h3 class="section-title">隣にしてはいけない組合せ (最大20組)</h3>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <button class="btn btn-outline" onclick="downloadNgSampleCSV()">サンプルCSV</button>
+                                <label class="btn btn-pink" style="cursor:pointer;">
+                                    CSV読込
+                                    <input type="file" accept=".csv" class="hidden" onchange="importNgPairsCSV(event)">
+                                </label>
+                                <button class="btn btn-emerald" onclick="applySectionSettings('NGペア')">設定を反映</button>
+                            </div>
+                        </div>
+                        <p style="margin:0 0 8px;font-size:0.76rem;color:var(--text-sub);">
+                            周囲8マスに隣り合わないよう自動調整します。
+                        </p>
+                        <div class="table-wrap" style="max-height:430px;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>生徒 A</th>
+                                        <th style="width:28px;text-align:center;">✕</th>
+                                        <th>生徒 B</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ng-pairs-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 座席プレビュー＆トレード -->
+                <div class="section-box" style="margin-top:18px;">
+                    <div class="section-header">
+                        <h3 class="section-title">座席プレビュー・手動トレード</h3>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <span id="teacher-seat-select-badge" class="status-pill">選択モード: OFF</span>
+                            <span id="teacher-trade-status-badge" class="status-pill">トレード: OFF</span>
+                            <button class="btn btn-emerald" onclick="applySectionSettings('座席配置・トレード')">設定を反映</button>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                        <button id="btn-teacher-toggle-seat-select" class="btn btn-outline" onclick="toggleSeatSelectMode()">使用/未使用の選択モード</button>
+                        <button id="btn-teacher-toggle-trade" class="btn btn-outline" onclick="toggleTradeMode()">2人トレードモード</button>
+                        <button class="btn btn-secondary" onclick="resetAllSeatStatus()" style="margin-left:auto;">全座席を使用可能にリセット</button>
+                    </div>
+                    <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;">
+                        <div class="blackboard" style="min-height:40px;padding:6px;margin-bottom:10px;font-size:0.85rem;">黒 板 / 教 卓 ( 前 )</div>
+                        <div id="teacher-classroom-grid" class="seat-grid with-row-controls"></div>
+                    </div>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;">
+                    <button class="btn btn-secondary" onclick="resetSettings()">全設定リセット</button>
+                    <button class="btn btn-emerald" onclick="saveTeacherSettings()">すべて保存して抽選画面へ</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 履歴画面 -->
+        <section id="history-view" class="hidden">
+            <div class="panel">
+                <h2 style="margin:0 0 6px;font-size:1.15rem;">座席履歴・前回の配置データ</h2>
+                <p style="margin:0 0 14px;font-size:0.84rem;color:var(--text-sub);">
+                    「席替え完了」で保存された配置を復元できます。
+                </p>
+                <div id="history-container" class="stack-sm"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'random_seating_app_data_v2';
+
+        let classSize = 42;
+        let chartName = '1年A組 座席表';
+        let roomNumber = '';
+        let staffName = '';
+
+        let students = [];
+        let seatStatus = Array(42).fill(true);
+        let seatAssignments = Array(42).fill(null);
+        let historyList = [];
+
+        let specialNeeds = Array(10).fill(null).map(() => ({ studentId: '', condition: 'front' }));
+        let closePairs = Array(10).fill(null).map(() => ({ studentA: '', studentB: '' }));
+        let ngPairs = Array(20).fill(null).map(() => ({ studentA: '', studentB: '' }));
+
+        let isShuffling = false;
+        let shuffleInterval = null;
+        let isSeatSelectMode = false;
+        let isTradeMode = false;
+        let tradeSelectedIndex = null;
+
+        let toastTimer = null;
+
+        function initDefaultStudents() {
+            students = [];
+            for (let i = 1; i <= 42; i++) {
+                students.push({ id: i, name: `生徒 ${i}` });
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initDefaultStudents();
+            loadLocalStorage();
+            syncClassSizeWithActiveSeats();
+            renderMetaDisplays();
+            renderClassroomGrids();
+            renderTeacherSettingsForm();
+            renderHistoryList();
+        });
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+        }
+
+        function showModal(title, message) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function openMetaModal() {
+            document.getElementById('modal-chart-name').value = chartName;
+            document.getElementById('modal-room-number').value = roomNumber;
+            document.getElementById('modal-staff-name').value = staffName;
+            document.getElementById('meta-modal').classList.remove('hidden');
+        }
+
+        function closeMetaModal() {
+            document.getElementById('meta-modal').classList.add('hidden');
+        }
+
+        function saveMetaModal() {
+            chartName = document.getElementById('modal-chart-name').value.trim() || '座席表';
+            roomNumber = document.getElementById('modal-room-number').value.trim();
+            staffName = document.getElementById('modal-staff-name').value.trim();
+            syncMetaInputs();
+            renderMetaDisplays();
+            saveLocalStorage();
+            closeMetaModal();
+            showToast('座席表情報を反映しました');
+        }
+
+        function syncMetaInputs() {
+            const c = document.getElementById('chart-name-input');
+            const r = document.getElementById('room-number-input');
+            const s = document.getElementById('staff-name-input');
+            if (c) c.value = chartName;
+            if (r) r.value = roomNumber;
+            if (s) s.value = staffName;
+        }
+
+        function updateMetaFromForm() {
+            chartName = document.getElementById('chart-name-input').value.trim() || '座席表';
+            roomNumber = document.getElementById('room-number-input').value.trim();
+            staffName = document.getElementById('staff-name-input').value.trim();
+            renderMetaDisplays();
+            saveLocalStorage();
+        }
+
+        function renderMetaDisplays() {
+            const titleEl = document.getElementById('app-title-display');
+            const headerMeta = document.getElementById('header-meta-display');
+            const bannerChart = document.getElementById('banner-chart-name');
+            const bannerRoom = document.getElementById('banner-room-number');
+            const bannerStaff = document.getElementById('banner-staff-name');
+
+            if (titleEl) titleEl.textContent = chartName || '座席表';
+            if (headerMeta) {
+                headerMeta.textContent = `教室: ${roomNumber || '-'} ／ 担当: ${staffName || '-'}`;
+            }
+            if (bannerChart) bannerChart.textContent = `座席表: ${chartName || '-'}`;
+            if (bannerRoom) bannerRoom.textContent = `教室番号: ${roomNumber || '-'}`;
+            if (bannerStaff) bannerStaff.textContent = `担当者: ${staffName || '-'}`;
+            document.title = chartName || '座席表';
+        }
+
+        function switchTab(tabName) {
+            ['student', 'history', 'teacher'].forEach(name => {
+                document.getElementById(`${name}-view`).classList.toggle('hidden', name !== tabName);
+                const btn = document.getElementById(`tab-${name}-btn`);
+                if (btn) btn.classList.toggle('active', name === tabName);
+            });
+            if (tabName === 'student') {
+                renderMetaDisplays();
+                renderClassroomGrids();
+            } else if (tabName === 'history') {
+                renderHistoryList();
+            } else if (tabName === 'teacher') {
+                renderTeacherSettingsForm();
+            }
+        }
+
+        function saveLocalStorage() {
+            const data = {
+                classSize,
+                chartName,
+                roomNumber,
+                staffName,
+                students,
+                seatStatus,
+                seatAssignments,
+                historyList,
+                specialNeeds,
+                closePairs,
+                ngPairs
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function loadLocalStorage() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) return;
+            try {
+                const parsed = JSON.parse(saved);
+                if (typeof parsed.classSize === 'number') classSize = parsed.classSize;
+                if (typeof parsed.chartName === 'string') chartName = parsed.chartName;
+                if (typeof parsed.roomNumber === 'string') roomNumber = parsed.roomNumber;
+                if (typeof parsed.staffName === 'string') staffName = parsed.staffName;
+                if (Array.isArray(parsed.students) && parsed.students.length === 42) students = parsed.students;
+                if (Array.isArray(parsed.seatStatus) && parsed.seatStatus.length === 42) seatStatus = parsed.seatStatus;
+                if (Array.isArray(parsed.seatAssignments) && parsed.seatAssignments.length === 42) seatAssignments = parsed.seatAssignments;
+                if (Array.isArray(parsed.historyList)) historyList = parsed.historyList;
+                if (Array.isArray(parsed.specialNeeds)) specialNeeds = parsed.specialNeeds;
+                if (Array.isArray(parsed.closePairs)) closePairs = parsed.closePairs;
+                if (Array.isArray(parsed.ngPairs)) ngPairs = parsed.ngPairs;
+            } catch (e) {
+                console.error('Failed to load saved data', e);
+            }
+        }
+
+        function applySectionSettings(sectionLabel) {
+            updateMetaFromForm();
+            saveLocalStorage();
+            renderClassroomGrids();
+            renderTableOptions();
+            showToast(`「${sectionLabel}」を反映・保存しました`);
+        }
+
+        function renderClassroomGrids() {
+            renderGridToContainer('classroom-grid', false);
+            renderGridToContainer('teacher-classroom-grid', true);
+        }
+
+        function renderGridToContainer(containerId, isTeacher) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = '';
+
+            for (let row = 0; row < 7; row++) {
+                if (isTeacher) {
+                    const ctrl = document.createElement('div');
+                    ctrl.className = 'row-controls';
+
+                    const unusedBtn = document.createElement('button');
+                    unusedBtn.className = 'row-ctrl-btn';
+                    unusedBtn.textContent = '行未使用';
+                    unusedBtn.onclick = () => setRowUnused(row);
+
+                    const resetBtn = document.createElement('button');
+                    resetBtn.className = 'row-ctrl-btn';
+                    resetBtn.textContent = 'リセット';
+                    resetBtn.onclick = () => resetRowSeats(row);
+
+                    ctrl.appendChild(unusedBtn);
+                    ctrl.appendChild(resetBtn);
+                    container.appendChild(ctrl);
+                }
+
+                for (let col = 0; col < 6; col++) {
+                    const index = row * 6 + col;
+                    const card = document.createElement('div');
+                    const isExcluded = !seatStatus[index];
+
+                    if (!isTeacher && isExcluded) {
+                        card.className = 'seat-card seat-placeholder';
+                        card.setAttribute('aria-hidden', 'true');
+                        container.appendChild(card);
+                        continue;
+                    }
+
+                    const assignedId = seatAssignments[index];
+                    const studentObj = assignedId ? students.find(s => s.id === assignedId) : null;
+
+                    let cls = 'seat-card';
+                    if (isExcluded) cls += ' excluded';
+                    else if (!studentObj) cls += ' empty-seat';
+                    if (!isTeacher && isShuffling && !isExcluded) cls += ' shuffling-card';
+                    if (isTradeMode && tradeSelectedIndex === index) cls += ' selected-for-trade';
+                    card.className = cls;
+
+                    const topBadge = `<div class="seat-id-badge">${row + 1}-${col + 1}番</div>`;
+                    let bodyHtml = '';
+                    if (isExcluded) {
+                        bodyHtml = `<div style="margin:auto;font-size:0.72rem;font-weight:800;color:#64748b;">未使用</div>`;
+                    } else if (studentObj) {
+                        bodyHtml = `
+                            <div style="margin:auto;width:100%;">
+                                <div class="seat-no">No.${studentObj.id}</div>
+                                <div class="seat-name">${escapeHtml(studentObj.name)}</div>
+                            </div>
+                        `;
+                    } else {
+                        bodyHtml = `<div style="margin:auto;font-size:0.75rem;font-weight:700;color:#94a3b8;">(空席)</div>`;
+                    }
+
+                    card.innerHTML = topBadge + bodyHtml;
+                    card.onclick = () => handleSeatClick(index);
+                    container.appendChild(card);
+                }
+            }
+        }
+
+        function setRowUnused(row) {
+            for (let col = 0; col < 6; col++) {
+                const idx = row * 6 + col;
+                seatStatus[idx] = false;
+                seatAssignments[idx] = null;
+                if (tradeSelectedIndex === idx) tradeSelectedIndex = null;
+            }
+            syncClassSizeWithActiveSeats();
+            afterSeatChange();
+        }
+
+        function resetRowSeats(row) {
+            for (let col = 0; col < 6; col++) {
+                const idx = row * 6 + col;
+                seatStatus[idx] = true;
+                seatAssignments[idx] = null;
+                if (tradeSelectedIndex === idx) tradeSelectedIndex = null;
+            }
+            syncClassSizeWithActiveSeats();
+            afterSeatChange();
+        }
+
+        function handleSeatClick(index) {
+            if (isSeatSelectMode) {
+                seatStatus[index] = !seatStatus[index];
+                if (!seatStatus[index]) {
+                    seatAssignments[index] = null;
+                    if (tradeSelectedIndex === index) tradeSelectedIndex = null;
+                }
+                syncClassSizeWithActiveSeats();
+                afterSeatChange();
+            } else if (isTradeMode) {
+                if (!seatStatus[index]) return;
+                if (tradeSelectedIndex === null) {
+                    tradeSelectedIndex = index;
+                    renderClassroomGrids();
+                } else if (tradeSelectedIndex === index) {
+                    tradeSelectedIndex = null;
+                    renderClassroomGrids();
+                } else {
+                    const tmp = seatAssignments[tradeSelectedIndex];
+                    seatAssignments[tradeSelectedIndex] = seatAssignments[index];
+                    seatAssignments[index] = tmp;
+                    tradeSelectedIndex = null;
+                    renderClassroomGrids();
+                    saveLocalStorage();
+                }
+            }
+        }
+
+        function afterSeatChange() {
+            renderClassroomGrids();
+            renderRosterInputs();
+            renderTableOptions();
+            saveLocalStorage();
+        }
+
+        function syncClassSizeWithActiveSeats() {
+            const activeCount = seatStatus.filter(Boolean).length;
+            classSize = Math.max(1, Math.min(42, activeCount));
+            const input = document.getElementById('class-size-input');
+            if (input) input.value = classSize;
+            const label = document.getElementById('roster-count-label');
+            if (label) label.textContent = classSize;
+        }
+
+        function syncActiveSeatsWithClassSize(targetCount) {
+            const clamped = Math.max(1, Math.min(42, targetCount));
+            let activeCount = seatStatus.filter(Boolean).length;
+
+            if (activeCount > clamped) {
+                for (let idx = seatStatus.length - 1; idx >= 0 && activeCount > clamped; idx--) {
+                    if (seatStatus[idx]) {
+                        seatStatus[idx] = false;
+                        seatAssignments[idx] = null;
+                        if (tradeSelectedIndex === idx) tradeSelectedIndex = null;
+                        activeCount--;
+                    }
+                }
+            } else if (activeCount < clamped) {
+                for (let idx = 0; idx < seatStatus.length && activeCount < clamped; idx++) {
+                    if (!seatStatus[idx]) {
+                        seatStatus[idx] = true;
+                        activeCount++;
+                    }
+                }
+            }
+        }
+
+        function updateClassSize() {
+            const input = document.getElementById('class-size-input');
+            const raw = parseInt(input.value, 10);
+            if (isNaN(raw)) return;
+            const val = Math.max(1, Math.min(42, raw));
+            classSize = val;
+            input.value = val;
+            document.getElementById('roster-count-label').textContent = val;
+
+            syncActiveSeatsWithClassSize(val);
+            afterSeatChange();
+        }
+
+        function renderRosterInputs() {
+            const container = document.getElementById('roster-inputs-grid');
+            if (!container) return;
+            container.innerHTML = '';
+
+            students.slice(0, classSize).forEach((student, idx) => {
+                const row = document.createElement('div');
+                row.className = 'roster-row';
+                row.innerHTML = `
+                    <span class="roster-no">No.${student.id}</span>
+                    <input type="text" value="${escapeHtml(student.name)}"
+                        oninput="updateStudentName(${idx}, this.value)"
+                        placeholder="生徒氏名">
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function updateStudentName(index, newName) {
+            if (!students[index]) return;
+            students[index].name = newName;
+            saveLocalStorage();
+            renderClassroomGrids();
+            renderTableOptions();
+        }
+
+        function renderTeacherSettingsForm() {
+            syncMetaInputs();
+            const input = document.getElementById('class-size-input');
+            if (input) input.value = classSize;
+            const label = document.getElementById('roster-count-label');
+            if (label) label.textContent = classSize;
+            renderRosterInputs();
+            renderTableOptions();
+        }
+
+        function renderTableOptions() {
+            const activeStudents = students.slice(0, classSize);
+            const makeOptions = (selectedVal, placeholder) =>
+                `<option value="">${placeholder}</option>` +
+                activeStudents.map(s => `<option value="${s.id}" ${String(selectedVal) === String(s.id) ? 'selected' : ''}>No.${s.id} ${escapeHtml(s.name)}</option>`).join('');
+
+            const needsBody = document.getElementById('special-needs-tbody');
+            if (needsBody) {
+                needsBody.innerHTML = specialNeeds.map((item, idx) => `
+                    <tr>
+                        <td style="font-weight:800;color:#64748b;">${idx + 1}</td>
+                        <td><select onchange="specialNeeds[${idx}].studentId = this.value; saveLocalStorage();">${makeOptions(item.studentId, '(選択)')}</select></td>
+                        <td>
+                            <select onchange="specialNeeds[${idx}].condition = this.value; saveLocalStorage();">
+                                <option value="front" ${item.condition === 'front' ? 'selected' : ''}>最前列希望</option>
+                                <option value="center" ${item.condition === 'center' ? 'selected' : ''}>中央列希望</option>
+                            </select>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            const closeBody = document.getElementById('close-pairs-tbody');
+            if (closeBody) {
+                closeBody.innerHTML = closePairs.map((item, idx) => `
+                    <tr>
+                        <td><select onchange="closePairs[${idx}].studentA = this.value; saveLocalStorage();">${makeOptions(item.studentA, '(生徒A)')}</select></td>
+                        <td style="text-align:center;font-weight:900;color:#4f46e5;">↔</td>
+                        <td><select onchange="closePairs[${idx}].studentB = this.value; saveLocalStorage();">${makeOptions(item.studentB, '(生徒B)')}</select></td>
+                    </tr>
+                `).join('');
+            }
+
+            const ngBody = document.getElementById('ng-pairs-tbody');
+            if (ngBody) {
+                ngBody.innerHTML = ngPairs.map((item, idx) => `
+                    <tr>
+                        <td><select onchange="ngPairs[${idx}].studentA = this.value; saveLocalStorage();">${makeOptions(item.studentA, '(生徒A)')}</select></td>
+                        <td style="text-align:center;font-weight:900;color:var(--pink);">✕</td>
+                        <td><select onchange="ngPairs[${idx}].studentB = this.value; saveLocalStorage();">${makeOptions(item.studentB, '(生徒B)')}</select></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function saveTeacherSettings() {
+            updateMetaFromForm();
+            saveLocalStorage();
+            switchTab('student');
+            showToast('設定を保存して抽選画面に反映しました');
+        }
+
+        function resetSettings() {
+            if (!confirm('名簿・基本情報・履歴を初期状態に戻しますか？')) return;
+            localStorage.removeItem(STORAGE_KEY);
+            initDefaultStudents();
+            classSize = 42;
+            chartName = '1年A組 座席表';
+            roomNumber = '';
+            staffName = '';
+            seatStatus = Array(42).fill(true);
+            seatAssignments = Array(42).fill(null);
+            historyList = [];
+            specialNeeds = Array(10).fill(null).map(() => ({ studentId: '', condition: 'front' }));
+            closePairs = Array(10).fill(null).map(() => ({ studentA: '', studentB: '' }));
+            ngPairs = Array(20).fill(null).map(() => ({ studentA: '', studentB: '' }));
+            renderMetaDisplays();
+            renderTeacherSettingsForm();
+            renderClassroomGrids();
+            renderHistoryList();
+            showToast('設定をリセットしました');
+        }
+
+        function toggleSeatSelectMode() {
+            isSeatSelectMode = !isSeatSelectMode;
+            if (isSeatSelectMode) isTradeMode = false;
+            tradeSelectedIndex = null;
+            updateModeBadges();
+            renderClassroomGrids();
+        }
+
+        function toggleTradeMode() {
+            isTradeMode = !isTradeMode;
+            if (isTradeMode) isSeatSelectMode = false;
+            tradeSelectedIndex = null;
+            updateModeBadges();
+            renderClassroomGrids();
+        }
+
+        function updateModeBadges() {
+            const seatBadge = document.getElementById('teacher-seat-select-badge');
+            const tradeBadge = document.getElementById('teacher-trade-status-badge');
+            seatBadge.textContent = `選択モード: ${isSeatSelectMode ? 'ON' : 'OFF'}`;
+            seatBadge.className = `status-pill ${isSeatSelectMode ? 'active-emerald' : ''}`;
+            tradeBadge.textContent = `トレード: ${isTradeMode ? 'ON' : 'OFF'}`;
+            tradeBadge.className = `status-pill ${isTradeMode ? 'active-pink' : ''}`;
+        }
+
+        function resetAllSeatStatus() {
+            seatStatus = Array(42).fill(true);
+            syncClassSizeWithActiveSeats();
+            afterSeatChange();
+        }
+
+        function toggleLottery() {
+            if (isShuffling) stopLottery();
+            else startLottery();
+        }
+
+        function startLottery() {
+            const activeSeatIndices = [];
+            seatStatus.forEach((ok, i) => { if (ok) activeSeatIndices.push(i); });
+
+            if (activeSeatIndices.length < classSize) {
+                showModal('警告', `クラス人数 (${classSize}人) に対して使用可能席 (${activeSeatIndices.length}席) が不足しています。`);
+                return;
+            }
+
+            isShuffling = true;
+            document.getElementById('lbl-start-btn').textContent = '抽選中... (クリックで停止)';
+            document.getElementById('btn-pause-lottery').disabled = false;
+            renderClassroomGrids();
+
+            shuffleInterval = setInterval(() => {
+                seatAssignments = generateOptimalAssignments(activeSeatIndices);
+                renderClassroomGrids();
+            }, 150);
+        }
+
+        function stopLottery() {
+            if (!isShuffling) return;
+            clearInterval(shuffleInterval);
+            isShuffling = false;
+
+            const activeSeatIndices = [];
+            seatStatus.forEach((ok, i) => { if (ok) activeSeatIndices.push(i); });
+            seatAssignments = generateOptimalAssignments(activeSeatIndices);
+
+            document.getElementById('lbl-start-btn').textContent = 'ランダム抽選開始';
+            document.getElementById('btn-pause-lottery').disabled = true;
+            renderClassroomGrids();
+            saveLocalStorage();
+        }
+
+        function pauseLottery() {
+            stopLottery();
+        }
+
+        function generateOptimalAssignments(activeSeatIndices) {
+            const targetIds = students.slice(0, classSize).map(s => s.id);
+            const validNg = ngPairs.map(p => [parseInt(p.studentA, 10), parseInt(p.studentB, 10)]).filter(([a, b]) => a && b && a !== b);
+            const validClose = closePairs.map(p => [parseInt(p.studentA, 10), parseInt(p.studentB, 10)]).filter(([a, b]) => a && b && a !== b);
+            const validNeeds = specialNeeds.map(n => ({ id: parseInt(n.studentId, 10), cond: n.condition })).filter(n => n.id);
+
+            let best = null;
+            let bestPenalty = Infinity;
+
+            for (let attempt = 0; attempt < 400; attempt++) {
+                const shuffled = [...targetIds];
+                shuffleArray(shuffled);
+                const candidate = Array(42).fill(null);
+                const posMap = {};
+
+                for (let i = 0; i < Math.min(classSize, activeSeatIndices.length); i++) {
+                    const seatIdx = activeSeatIndices[i];
+                    const sId = shuffled[i];
+                    candidate[seatIdx] = sId;
+                    posMap[sId] = seatIdx;
+                }
+
+                let penalty = 0;
+                for (const [a, b] of validNg) {
+                    if (posMap[a] !== undefined && posMap[b] !== undefined) {
+                        const rA = Math.floor(posMap[a] / 6), cA = posMap[a] % 6;
+                        const rB = Math.floor(posMap[b] / 6), cB = posMap[b] % 6;
+                        if (Math.abs(rA - rB) <= 1 && Math.abs(cA - cB) <= 1) penalty += 1000;
+                    }
+                }
+                for (const n of validNeeds) {
+                    const pos = posMap[n.id];
+                    if (pos !== undefined) {
+                        const r = Math.floor(pos / 6), c = pos % 6;
+                        if (n.cond === 'front' && r > 1) penalty += 100;
+                        if (n.cond === 'center' && (c < 1 || c > 4)) penalty += 100;
+                    }
+                }
+                for (const [a, b] of validClose) {
+                    if (posMap[a] !== undefined && posMap[b] !== undefined) {
+                        const rA = Math.floor(posMap[a] / 6), cA = posMap[a] % 6;
+                        const rB = Math.floor(posMap[b] / 6), cB = posMap[b] % 6;
+                        if (Math.abs(rA - rB) > 1 || Math.abs(cA - cB) > 1) penalty += 50;
+                    }
+                }
+
+                if (penalty < bestPenalty) {
+                    bestPenalty = penalty;
+                    best = candidate;
+                    if (bestPenalty === 0) break;
+                }
+            }
+            return best || Array(42).fill(null);
+        }
+
+        function completeLottery() {
+            if (isShuffling) stopLottery();
+            historyList.unshift({
+                date: new Date().toLocaleString('ja-JP'),
+                chartName,
+                roomNumber,
+                staffName,
+                assignments: [...seatAssignments]
+            });
+            if (historyList.length > 10) historyList.pop();
+            saveLocalStorage();
+            renderHistoryList();
+            switchTab('history');
+            showToast('現在の座席配置を履歴に保存しました');
+        }
+
+        function setRosterSeats(direction) {
+            const activeSeatIndices = [];
+            seatStatus.forEach((ok, idx) => { if (ok) activeSeatIndices.push(idx); });
+            if (activeSeatIndices.length < classSize) {
+                showModal('警告', '使用可能な座席数がクラス人数より少ないため並べ替えできません。');
+                return;
+            }
+            seatAssignments = Array(42).fill(null);
+            const ordered = [];
+            for (let r = 0; r < 7; r++) {
+                const cols = [0, 1, 2, 3, 4, 5];
+                if (direction === 'right-front') cols.reverse();
+                cols.forEach(c => {
+                    const idx = r * 6 + c;
+                    if (seatStatus[idx]) ordered.push(idx);
+                });
+            }
+            for (let i = 0; i < classSize; i++) {
+                seatAssignments[ordered[i]] = students[i].id;
+            }
+            renderClassroomGrids();
+            saveLocalStorage();
+            showToast('名簿順に並べ替えました');
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('history-container');
+            if (!container) return;
+            if (historyList.length === 0) {
+                container.innerHTML = '<div style="padding:28px;text-align:center;color:#94a3b8;font-weight:800;">保存された履歴はありません。</div>';
+                return;
+            }
+            container.innerHTML = historyList.map((hist, hIdx) => `
+                <div class="section-box" style="margin-bottom:0;">
+                    <div class="section-header">
+                        <div style="font-size:0.84rem;font-weight:800;">
+                            履歴 #${historyList.length - hIdx} ／ ${escapeHtml(hist.chartName || '座席表')}
+                            <span style="color:#64748b;margin-left:8px;">(${escapeHtml(hist.date)})</span>
+                        </div>
+                        <button class="btn btn-emerald" onclick="restoreHistory(${hIdx})">この配置を復元</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;">
+                        ${hist.assignments.map((id, i) => {
+                            const s = id ? students.find(st => st.id === id) : null;
+                            return `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:4px;text-align:center;font-size:0.68rem;">
+                                <div style="color:#94a3b8;">${Math.floor(i / 6) + 1}-${(i % 6) + 1}</div>
+                                <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s ? escapeHtml(s.name) : '-'}</div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function restoreHistory(hIdx) {
+            const hist = historyList[hIdx];
+            if (!hist) return;
+            seatAssignments = [...hist.assignments];
+            if (hist.chartName) chartName = hist.chartName;
+            if (typeof hist.roomNumber === 'string') roomNumber = hist.roomNumber;
+            if (typeof hist.staffName === 'string') staffName = hist.staffName;
+            renderMetaDisplays();
+            renderClassroomGrids();
+            saveLocalStorage();
+            switchTab('student');
+            showToast('過去の配置を復元しました');
+        }
+
+        function exportImage(mode) {
+            const isTeacher = mode === 'teacher';
+            const width = 1280;
+            const height = 840;
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+
+            const canvasFont = '"Zen Maru Gothic", "Inter", "Hiragino Maru Gothic ProN", sans-serif';
+
+            // 最上部：座席表の名称・教室番号・担当者名
+            ctx.fillStyle = '#ecfdf5';
+            roundRect(ctx, 40, 18, width - 80, 62, 10);
+            ctx.fill();
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#064e3b';
+            ctx.textBaseline = 'middle';
+
+            ctx.font = `900 24px ${canvasFont}`;
+            ctx.textAlign = 'left';
+            ctx.fillText(fitText(ctx, chartName || '座席表', 520), 60, 49);
+
+            ctx.font = `800 18px ${canvasFont}`;
+            ctx.textAlign = 'center';
+            ctx.fillText(fitText(ctx, `教室番号: ${roomNumber || '-'}`, 260), width * 0.63, 49);
+
+            ctx.textAlign = 'right';
+            ctx.fillText(fitText(ctx, `担当者: ${staffName || '-'}`, 280), width - 60, 49);
+
+            const leftLabel = isTeacher ? '← 廊下側' : '← 窓側';
+            const rightLabel = isTeacher ? '窓側 →' : '廊下側 →';
+
+            const drawBlackboard = (topY) => {
+                const boardW = 720;
+                const boardH = 42;
+                const boardX = (width - boardW) / 2;
+                ctx.fillStyle = '#1e293b';
+                roundRect(ctx, boardX, topY, boardW, boardH, 10);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `800 18px ${canvasFont}`;
+                ctx.textAlign = 'center';
+                ctx.fillText('黒 板 / 教 卓 ( 前 )', width / 2, topY + boardH / 2 + 1);
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = `700 14px ${canvasFont}`;
+                ctx.textAlign = 'left';
+                ctx.fillText(leftLabel, 48, topY + boardH + 16);
+                ctx.textAlign = 'right';
+                ctx.fillText(rightLabel, width - 48, topY + boardH + 16);
+            };
+
+            const gridTopY = isTeacher ? 98 : 172;
+            const boardTopY = isTeacher ? 702 : 96;
+            drawBlackboard(boardTopY);
+
+            const cols = 6, rows = 7;
+            const padX = 40, gapX = 12, gapY = 10;
+            const gridW = width - padX * 2;
+            const gridH = 576;
+            const cardW = (gridW - gapX * (cols - 1)) / cols;
+            const cardH = (gridH - gapY * (rows - 1)) / rows;
+
+            for (let pos = 0; pos < 42; pos++) {
+                const seatIdx = isTeacher ? 41 - pos : pos;
+                const r = Math.floor(pos / cols);
+                const c = pos % cols;
+                const x = padX + c * (cardW + gapX);
+                const y = gridTopY + r * (cardH + gapY);
+
+                if (!seatStatus[seatIdx]) continue;
+                const studentObj = seatAssignments[seatIdx] ? students.find(s => s.id === seatAssignments[seatIdx]) : null;
+                if (!studentObj) continue;
+
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 2.5;
+                roundRect(ctx, x, y, cardW, cardH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#047857';
+                ctx.font = `800 13px ${canvasFont}`;
+                ctx.textAlign = 'center';
+                ctx.fillText(String(studentObj.id).padStart(2, '0'), x + cardW / 2, y + cardH * 0.32);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = isTeacher ? `900 17px ${canvasFont}` : `900 20px ${canvasFont}`;
+                ctx.fillText(fitText(ctx, String(studentObj.name || ''), cardW - 14), x + cardW / 2, y + cardH * 0.66);
+            }
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(40, height - 42);
+            ctx.lineTo(width - 40, height - 42);
+            ctx.stroke();
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = `700 14px ${canvasFont}`;
+            ctx.textAlign = 'left';
+            ctx.fillText(isTeacher ? '【教卓用 座席配置図 (前後左右反転・黒板下部)】' : '【掲示用 座席配置図】', 40, height - 22);
+            ctx.textAlign = 'right';
+            ctx.fillText(`作成日時: ${new Date().toLocaleString('ja-JP')}`, width - 40, height - 22);
+
+            const link = document.createElement('a');
+            link.download = isTeacher ? 'seating_chart_teacher.png' : 'seating_chart_bulletin.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast(isTeacher ? '教卓用PNGを保存しました' : '掲示用PNGを保存しました');
+        }
+
+        function downloadSampleCSV() {
+            const rows = ['番号,氏名'];
+            students.slice(0, classSize).forEach(s => rows.push(`${s.id},${s.name}`));
+            triggerDownload('sample_roster.csv', '\uFEFF' + rows.join('\r\n'));
+        }
+
+        function importCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const lines = String(e.target.result || '').split(/\r\n|\n/);
+                let count = 0;
+                lines.forEach((line, idx) => {
+                    const clean = line.trim();
+                    if (!clean) return;
+                    if (idx === 0 && (clean.includes('番号') || clean.includes('氏名'))) return;
+                    const cols = clean.split(',');
+                    const no = parseInt(cols[0], 10);
+                    const name = (cols[1] || '').trim().replace(/^["']|["']$/g, '');
+                    if (!isNaN(no) && no >= 1 && no <= 42 && name) {
+                        students[no - 1].name = name;
+                        count++;
+                    }
+                });
+                afterSeatChange();
+                showToast(`${count}名分の名簿を読み込みました`);
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function downloadNgSampleCSV() {
+            const s1 = students[0]?.name || '生徒 1';
+            const s2 = students[1]?.name || '生徒 2';
+            const csv = `生徒A,生徒B\r\n${s1},${s2}\r\n`;
+            triggerDownload('sample_ng_pairs.csv', '\uFEFF' + csv);
+        }
+
+        function importNgPairsCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const lines = String(e.target.result || '').split(/\r\n|\n/);
+                const parsed = [];
+                const findId = val => {
+                    const clean = val.trim().replace(/^["']|["']$/g, '');
+                    if (!clean) return '';
+                    const byName = students.slice(0, classSize).find(s => s.name === clean);
+                    if (byName) return byName.id;
+                    const num = parseInt(clean, 10);
+                    return (!isNaN(num) && num >= 1 && num <= classSize) ? num : '';
+                };
+                lines.forEach((line, idx) => {
+                    const clean = line.trim();
+                    if (!clean) return;
+                    if (idx === 0 && (clean.includes('生徒A') || clean.includes('番号'))) return;
+                    const [aRaw, bRaw] = clean.split(',');
+                    const idA = findId(aRaw || '');
+                    const idB = findId(bRaw || '');
+                    if (idA && idB && idA !== idB) parsed.push({ studentA: idA, studentB: idB });
+                });
+                ngPairs = Array(20).fill(null).map((_, i) => parsed[i] || { studentA: '', studentB: '' });
+                renderTableOptions();
+                saveLocalStorage();
+                showToast(`${Math.min(20, parsed.length)}組のNGペアを読み込みました`);
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function triggerDownload(filename, content) {
+            const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function fitText(ctx, text, maxWidth) {
+            if (ctx.measureText(text).width <= maxWidth) return text;
+            let s = text;
+            while (s.length > 0 && ctx.measureText(s + '…').width > maxWidth) {
+                s = s.slice(0, -1);
+            }
+            return s ? s + '…' : '';
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"]/g, m => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;'
+            }[m]));
+        }
+    </script>
+</body>
+</html>
